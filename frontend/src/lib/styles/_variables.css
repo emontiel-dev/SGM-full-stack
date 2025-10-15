@@ -1,0 +1,41 @@
+:root {
+    /* Colores Primarios y Neutros */
+    --blanco: #ffffff;
+    --negro: #1c1c1e;
+    --gris: #f2f2f7;
+    --cafe: #6f4c3e;
+    --cafe-oscuro: #5b3e32;
+    --cafe-polleria: #5b3e32;
+    --amarillo-polleria: #ffc107;
+    --gris-texto-secundario: #8a8a8e;
+    --anaranjado: #fb9b00;
+    --rojo: #fb1100;
+
+    /* Sombras */
+    --color-sombra: rgba(0, 0, 0, 0.1);
+    --sombra-s: 0px 0px 4px var(--color-sombra);
+
+    /* Radios de borde */
+    --radio-borde-l: 1rem;
+    --radio-borde-pill: 50rem;
+
+    /* Espaciado y Tamaño (rem) */
+    --espacio-xxs: 0.25rem;
+    --espacio-xs: 0.5rem;
+    --espacio-s: 0.75rem;
+    --espacio-m: 1rem;
+    --tamano-s: 0.75rem;
+    --tamano-m: 1rem;
+    --tamano-l: 1.5rem;
+    --tamano-xl: 2rem;
+    --tamano-xxxll: 4.5rem;
+    --tamano-xxxlll: 5rem;
+
+    /* Transiciones */
+    --transicion-rapida: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Fuentes */
+    --fuente-principal: "National Park", sans-serif;
+    --fuente-secundaria: "Sofia Sans Condensed", sans-serif;
+    --icono: "Material Symbols Rounded";
+}

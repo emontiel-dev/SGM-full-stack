@@ -1,0 +1,37 @@
+entrypoint = ""
+hidden = [".config", "package-lock.json"]
+modules = ["nodejs-24"]
+
+[gitHubImport]
+requiredFiles = [".replit", "replit.nix", "package.json", "package-lock.json"]
+
+[nix]
+channel = "stable-24_11"
+packages = ["unzip"]
+
+[deployment]
+run = ["npm", "run", "dev"] 
+deploymentTarget = "autoscale"
+ignorePorts = false
+
+[agent]
+expertMode = false
+
+[[ports]]
+localPort = 3000
+
+[[ports]]
+localPort = 5173
+externalPort = 80
+
+[workflows]
+runButton = "backend y frontend "
+
+[[workflows.workflow]]
+name = "backend y frontend "
+mode = "sequential"
+author = 48450875
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run dev"

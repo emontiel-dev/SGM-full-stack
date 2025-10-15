@@ -1,0 +1,19 @@
+{
+  "name": "sgm-full-stack",
+  "version": "1.0.0",
+  "description": "Contenedor para el backend y frontend de SGM",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "install-all": "npm install && (cd backend && npm install) && (cd frontend && npm install)",
+    "dev": "concurrently \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "cd backend && npm run start",
+    "dev:frontend": "cd frontend && npm run dev"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
