@@ -1,27 +1,33 @@
 <script>
     import { page } from '$app/stores';
+    // 1. Importamos la misma estructura de navegación que usa el Nav.
+    import { navStructure } from '$lib/navigation.js';
 
-    // Un mapa para asociar rutas con sus nombres legibles.
-    const routeNames = {
-        '/': 'Inicio',
-        '/inventario': 'Inventario',
-        '/venta': 'Venta',
-        '/pedidos': 'Pedidos',
-        '/items-tablajero': 'Items',
-        '/historial': 'Historial',
-        '/clientes': 'Clientes',
-        '/trabajadores': 'Trabajadores',
-        '/caja': 'Caja'
-    };
+    // 2. Lógica reactiva mejorada para encontrar el título.
+    $: pageTitle = (() => {
+        const currentPath = $page.url.pathname;
 
-    // $: es la magia de la reactividad en Svelte.
-    // Esta línea se volverá a ejecutar AUTOMÁTICAMENTE cada vez que $page.url.pathname cambie.
-    $: pageTitle = routeNames[$page.url.pathname] || 'Página no encontrada';
+        // Primero, buscamos en los items principales.
+        let foundItem = navStructure.find(item => item.path === currentPath);
+
+        // Si no se encuentra, buscamos dentro de los subItems.
+        if (!foundItem) {
+            for (const item of navStructure) {
+                if (item.subItems) {
+                    foundItem = item.subItems.find(subItem => subItem.path === currentPath);
+                    if (foundItem) break; // Salimos del bucle si lo encontramos.
+                }
+            }
+        }
+        
+        // 3. Devolvemos el label del item encontrado, o un texto por defecto.
+        return foundItem ? foundItem.label : '';
+    })();
 </script>
 
 <header class="header-app">
     <img
-        src="https://raw.githubusercontent.com/emontiel-dev/Single-Page-v0.2/refs/heads/main/src/assets/icons/logo.png"
+        src="/icons/logo_128x128.webp"
         alt="logo de Polleria Montiel"
         class="logo"
     />
@@ -54,7 +60,7 @@
 
     .header-app .nombre-empresa {
         color: var(--cafe-oscuro);
-        font-size: clamp(4dvw, 5dvw, 1.2rem);
+        font-size: 1.4em;
         flex-grow: 1;
         text-align: left;
         white-space: nowrap;
@@ -64,7 +70,7 @@
 
     .header-app #page-title {
         color: var(--amarillo-polleria);
-        font-size: 1em;
+        font-size: 1.1em;
         font-weight: 500;
         flex-shrink: 0;
         max-width: 30%;
@@ -87,8 +93,7 @@
             flex-direction: column;
             border-radius: 0;
             margin: 0;
-            align-items: left;
-            text-align: left;
+            padding: var(--espacio-xs);
         }
 
         .header-app .logo,
@@ -97,10 +102,9 @@
         }
 
         .header-app #page-title {
-            flex: 1;
+            flex: 0 1 auto;
             padding: 0;
             max-width: 100%;
-            font-size: 0.8em;
         }
     }
 </style>

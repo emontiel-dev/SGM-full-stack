@@ -1,54 +1,56 @@
 <script>
     import { page } from '$app/stores';
+    import { navStructure } from '$lib/navigation.js';
+
+    // Lógica reactiva corregida y final.
+    $: itemsToDisplay = (() => {
+        const currentPath = $page.url.pathname;
+
+        // 1. Buscamos el módulo activo que tenga subItems.
+        //    Ahora la lógica funciona tanto para '/inventario' como para '/inventario/stock'.
+        const activeModuleWithSubItems = navStructure.find(item => 
+            item.subItems && currentPath.startsWith(item.path)
+        );
+
+        // 2. Decidimos qué conjunto de enlaces mostrar.
+        if (activeModuleWithSubItems) {
+            // CASO A: Estamos dentro de un módulo con submenú.
+            // Creamos un array que contiene un botón "Volver" y los sub-items.
+            return [
+                // VERSIÓN REFINADA: Usa 'Volver' y el ícono de flecha.
+                { path: '/', label: 'Volver', icon: 'arrow_back' },
+                ...activeModuleWithSubItems.subItems
+            ];
+        } else {
+            // CASO B: Estamos en el nivel superior.
+            // Devolvemos la lista de módulos principales.
+            return navStructure;
+        }
+    })();
 </script>
 
 <nav class="nav-app">
+    <!-- Mantenemos el bloque {#key} para evitar el problema de reseteo del scroll -->
     {#key 'static-nav'}
-        <!-- El bloque {#key 'static-nav'} asegura que la posición de scroll se preserve -->
-        <a href="/" class="nav-item" class:active-link={$page.url.pathname === '/'}>
-            <span class="material-symbols-rounded">home</span>
-            <span class="nav-label">Inicio</span>
-        </a>
-        <a href="/inventario" class="nav-item" class:active-link={$page.url.pathname === '/inventario'}>
-            <span class="material-symbols-rounded">cards</span>
-            <span class="nav-label">Inventario</span>
-        </a>
-        <a href="/venta" class="nav-item" class:active-link={$page.url.pathname === '/venta'}>
-            <span class="material-symbols-rounded">local_mall</span>
-            <span class="nav-label">Venta</span>
-        </a>
-        <a href="/pedidos" class="nav-item" class:active-link={$page.url.pathname === '/pedidos'}>
-            <span class="material-symbols-rounded">autopause</span>
-            <span class="nav-label">Pedidos</span>
-        </a>
-        <a href="/items-tablajero" class="nav-item" class:active-link={$page.url.pathname === '/items-tablajero'}>
-            <span class="material-symbols-rounded">checklist</span>
-            <span class="nav-label">Items</span>
-        </a>
-        <a href="/historial" class="nav-item" class:active-link={$page.url.pathname === '/historial'}>
-            <span class="material-symbols-rounded">order_approve</span>
-            <span class="nav-label">Historial</span>
-        </a>
-        <a href="/clientes" class="nav-item" class:active-link={$page.url.pathname === '/clientes'}>
-            <span class="material-symbols-rounded">patient_list</span>
-            <span class="nav-label">Clientes</span>
-        </a>
-        <a href="/trabajadores" class="nav-item" class:active-link={$page.url.pathname === '/trabajadores'}>
-            <span class="material-symbols-rounded">person_play</span>
-            <span class="nav-label">Trabajadores</span>
-        </a>
-        <a href="/caja" class="nav-item" class:active-link={$page.url.pathname === '/caja'}>
-            <span class="material-symbols-rounded">local_atm</span>
-            <span class="nav-label">Caja</span>
-        </a>
+        <!-- 4. Un ÚNICO bucle para renderizar los enlaces.
+             Este bucle dibujará los items principales o los sub-items
+             dependiendo de lo que nuestra lógica reactiva haya decidido. -->
+        {#each itemsToDisplay as item}
+            <a href={item.path} class="nav-item" class:active-link={$page.url.pathname === item.path}>
+                <span class="material-symbols-rounded">{item.icon}</span>
+                <span class="nav-label">{item.label}</span>
+            </a>
+        {/each}
     {/key}
 </nav>
 
 <style>
+    /* Los estilos no necesitan ningún cambio.
+       Nuestra clase .nav-item se reutiliza para todo. */
     .nav-app {
         flex: 0 0 auto;
         height: var(--tamano-xxxlll);
-        padding: var(--espacio-xs) var(--espacio-m);
+        padding: 0 var(--espacio-m);
         display: flex;
         align-items: center;
         gap: var(--espacio-m);
@@ -56,7 +58,6 @@
         overflow-x: auto;
         overflow-y: hidden;
         -webkit-overflow-scrolling: touch;
-        /* box-shadow: 0 0 5px rgba(0, 0, 0, 0.1); */
     }
     
     .nav-app::-webkit-scrollbar {
@@ -82,7 +83,7 @@
         gap: var(--espacio-xxs);
         padding: var(--espacio-xs);
         width: var(--tamano-xxxll);
-        height: 100%;
+        height: 80%;
         overflow: hidden;
         color: var(--gris-texto-secundario);
         transition: var(--transicion-rapida);
@@ -109,7 +110,6 @@
         color: var(--amarillo-polleria);
     }
 
-    /* Media Query específica para el Nav en Landscape */
     @media (orientation: landscape) {
         .nav-app {
             box-shadow: none;
